@@ -1,3 +1,38 @@
+**English** &nbsp; / &nbsp; [Español](README.es.md)
+
+<h1 align="center">RemoteApp, NPS and Cisco AAA</h1>
+
+<p align="center"><a href="https://youtu.be/Ss2mVlgVoF8">Watch the lab</a> &nbsp; · &nbsp; <a href="docs/Documentacion%20Tecnica%20Profesional.pdf">Technical report (ES)</a> &nbsp; · &nbsp; <a href="./configs/">Configuration files</a></p>
+
+This Windows Server 2025 lab follows two access decisions. First, a user launches a published IIS tool. Then a Cisco session receives a privilege level through RADIUS.
+
+![Original topology · RemoteApp, NPS and Cisco AAA](images/01-topologia.png)
+
+## Read the evidence
+
+| Sequence | Capture | Source |
+|---|---|---|
+| 1 | [RD Web resources](images/04-rdweb-access-work-resources.png) | Image 04 |
+| 2 | [RemoteApp launch](images/07-remoteapp-iis-desde-rdp.png) | Image 07 |
+| 3 | [RADIUS clients](images/11-nps-radius-clients.png) | Image 11 |
+| 4 | [NPS policies](images/12-nps-network-policies.png) | Image 12 |
+| 5 | [Operator role](images/18-r1-show-privilege-operador1.png) | Image 18 |
+| 6 | [Administrator role](images/19-r1-show-privilege-admin15.png) | Image 19 |
+
+Record which resource the identity could open and which privilege level the router assigned. A successful authentication alone gives neither answer.
+
+[All captures](./images/) · [Verification sheet](docs/check.md) · [Microsoft NPS](https://learn.microsoft.com/windows-server/networking/technologies/nps/nps-plan-server)
+
+The screenshots come from the original lab. Reproduce only inside an isolated network with your own addresses and credentials.
+
+---
+
+[MIT](LICENSE) for original contributions by Michael Robles. Third-party code, brands and assets retain their own terms.
+
+<a id="original"></a>
+<details>
+<summary>Original documentation / Documento original</summary>
+
 <p align="center">
   <img src="https://img.shields.io/badge/Windows%20Server-2025-0078D4?style=for-the-badge&logo=windows&logoColor=white" />
   <img src="https://img.shields.io/badge/RDS-RemoteApp-2D7D9A?style=for-the-badge" />
@@ -800,3 +835,6 @@ El laboratorio cumple con los requerimientos principales de la práctica. Se con
 También se implementó NPS como servidor RADIUS para centralizar la autenticación del router Cisco IOSv. R1 fue configurado con AAA para autenticar usuarios por RADIUS, autorizar niveles de privilegio mediante `Cisco-AV-Pair` y registrar sesiones mediante accounting.
 
 Las pruebas desde Kali confirmaron que `admin15` entra con privilegio 15 y `operador1` entra con privilegio 1. Además, los comandos `show aaa servers`, `show aaa sessions` y los debug de AAA/RADIUS validan que el router procesó correctamente la autenticación, autorización y comunicación con el servidor NPS.
+
+
+</details>
