@@ -1,265 +1,131 @@
-**English** &nbsp; / &nbsp; [Español](README.es.md)
+<p align="right"><a href="README.es.md">Español</a></p>
 
 <h1 align="center">RemoteApp, NPS and Cisco AAA</h1>
 
-<p align="center"><a href="https://youtu.be/Ss2mVlgVoF8">Watch the lab</a> &nbsp; · &nbsp; <a href="docs/Documentacion%20Tecnica%20Profesional.pdf">Technical report (ES)</a> &nbsp; · &nbsp; <a href="./configs/">Configuration files</a></p>
+[Video](https://youtu.be/Ss2mVlgVoF8) · [Technical report (PDF)](docs/technical-report.en.pdf) · [Device configurations](configs/)
 
-This Windows Server 2025 lab follows two access decisions. First, a user launches a published IIS tool. Then a Cisco session receives a privilege level through RADIUS.
+> The screenshots come from the original lab. Identifying details have been masked in this edition. The configuration files use placeholders for private fields. Use them as references.
 
-![Original topology · RemoteApp, NPS and Cisco AAA](images/01-topologia.png)
+Windows Server 2025 publishes an IIS site through RemoteApp. The same environment uses NPS as a RADIUS server for R1. The two SSH sessions show how Active Directory group membership determines the Cisco privilege level.
 
-## Read the evidence
+## Topology and Addressing
 
-| Sequence | Capture | Source |
-|---|---|---|
-| 1 | [RD Web resources](images/04-rdweb-access-work-resources.png) | Image 04 |
-| 2 | [RemoteApp launch](images/07-remoteapp-iis-desde-rdp.png) | Image 07 |
-| 3 | [RADIUS clients](images/11-nps-radius-clients.png) | Image 11 |
-| 4 | [NPS policies](images/12-nps-network-policies.png) | Image 12 |
-| 5 | [Operator role](images/18-r1-show-privilege-operador1.png) | Image 18 |
-| 6 | [Administrator role](images/19-r1-show-privilege-admin15.png) | Image 19 |
+The topology was designed with a central router R1, two switches, a Kali Linux client, and a Windows Server 2025. R1 functions as a routing point between the client network and the server network.
 
-Record which resource the identity could open and which privilege level the router assigned. A successful authentication alone gives neither answer.
+On the left side is Kali Linux, which is used to test web access, RemoteApp, and SSH to the router. On the right side is the Windows Server, where IIS, RDS, RD Web Access, RD Web Client HTML5, RD Gateway, Active Directory, DNS, and NPS/RADIUS were configured.
 
-[All captures](./images/) · [Verification sheet](docs/check.md) · [Microsoft NPS](https://learn.microsoft.com/windows-server/networking/technologies/nps/nps-plan-server)
+![Network diagram](images/01-topologia.png)
 
-The screenshots come from the original lab. Reproduce only inside an isolated network with your own addresses and credentials.
-
----
-
-[MIT](LICENSE) for original contributions by Michael Robles. Third-party code, brands and assets retain their own terms.
-
-<a id="original"></a>
-<details>
-<summary>Original documentation / Documento original</summary>
-
-<p align="center">
-  <img src="https://img.shields.io/badge/Windows%20Server-2025-0078D4?style=for-the-badge&logo=windows&logoColor=white" />
-  <img src="https://img.shields.io/badge/RDS-RemoteApp-2D7D9A?style=for-the-badge" />
-  <img src="https://img.shields.io/badge/RD%20Web-Access-2563EB?style=for-the-badge" />
-  <img src="https://img.shields.io/badge/Web%20Client-HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white" />
-  <img src="https://img.shields.io/badge/IIS-Web%20Server-5E5E5E?style=for-the-badge" />
-  <img src="https://img.shields.io/badge/NPS-RADIUS-6D28D9?style=for-the-badge" />
-  <img src="https://img.shields.io/badge/AAA-Cisco-1BA0D7?style=for-the-badge&logo=cisco&logoColor=white" />
-  <img src="https://img.shields.io/badge/Kali-Linux-557C94?style=for-the-badge&logo=kalilinux&logoColor=white" />
-  <img src="https://img.shields.io/badge/GNS3-Lab-F97316?style=for-the-badge" />
-</p>
-
-# Laboratorio RDS, IIS, NPS/RADIUS y AAA Cisco
-
-**Autor:** Michael David Robles Fermín  
-**Matrícula:** 2025-0845  
-**Asignatura:** Seguridad de Redes  
-**Servidor:** Windows Server 2025  
-**Dominio:** `michael20250845.local`  
-**FQDN RDS/RDWeb/RD Gateway:** `srv-rds-nps.redes.local`  
-**Video de YouTube:** [Ver video](https://youtu.be/Ss2mVlgVoF8)  
-**Link directo del video:** https://youtu.be/Ss2mVlgVoF8  
-
----
-
-## Documentación técnica profesional
-
-La documentación técnica profesional en PDF se encuentra dentro de la carpeta `docs` del repositorio:
-
-[Ver documentación técnica profesional](docs/Documentacion%20Tecnica%20Profesional.pdf)
-
-Ruta del archivo:
-
-```text
-docs/Documentacion Tecnica Profesional.pdf
-```
-
----
-
-## Enlaces del laboratorio
-
-- Documentación técnica profesional: [docs/Documentacion Tecnica Profesional.pdf](docs/Documentacion%20Tecnica%20Profesional.pdf)
-- Página IIS personalizada: `http://10.8.45.130/`
-- RD Web Access clásico: `https://srv-rds-nps.redes.local/RDWeb/Pages/en-US/login.aspx`
-- RD Web Client HTML5: `https://srv-rds-nps.redes.local/RDWeb/webclient/index.html`
-- SSH hacia R1: `10.8.45.1`
-
----
-
-## Objetivo
-
-El objetivo de este laboratorio es implementar una infraestructura de acceso remoto usando Windows Server 2025, Remote Desktop Services, RemoteApp, IIS, RD Web Access clásico, RD Web Client HTML5 y RD Gateway.
-
-Además, se configuró Windows Server NPS como servidor RADIUS para que un router Cisco IOSv autentique usuarios mediante AAA. Con esta configuración, el router no depende únicamente de usuarios locales, sino que consulta al servidor NPS para validar credenciales y asignar niveles de privilegio diferentes según los grupos de Active Directory.
-
-El laboratorio demuestra dos partes principales:
-
-1. La publicación de una página IIS personalizada mediante RemoteApp.
-2. La autenticación SSH del router R1 usando RADIUS/NPS con privilegio 15 y privilegio 1.
-
----
-
-## Estructura del repositorio
-
-```text
-RDP-RemoteApp-NPS-Radius-Cisco-AAA-WindowsServer2025/
-├── README.md
-├── images/
-│   ├── 01-topologia.png
-│   ├── 02-iis-pagina-personalizada.png
-│   ├── 03-rdweb-access-login.png
-│   ├── 04-rdweb-access-work-resources.png
-│   ├── 05-xfreerdp3-comando-rdp.png
-│   ├── 06-rdp-sesion-iniciando.png
-│   ├── 07-remoteapp-iis-desde-rdp.png
-│   ├── 08-rdwebclient-html5-login.png
-│   ├── 09-rdwebclient-html5-work-resources.png
-│   ├── 10-rdwebclient-html5-recurso-abierto.png
-│   ├── 11-nps-radius-clients.png
-│   ├── 12-nps-network-policies.png
-│   ├── 13-nps-policy-privilege-15.png
-│   ├── 14-nps-policy-privilege-1.png
-│   ├── 15-r1-login-local.png
-│   ├── 16-kali-ssh-admin15.png
-│   ├── 17-kali-ssh-operador1.png
-│   ├── 18-r1-show-privilege-operador1.png
-│   ├── 19-r1-show-privilege-admin15.png
-│   ├── 20-r1-show-aaa-servers-1.png
-│   ├── 21-r1-show-aaa-servers-2.png
-│   ├── 22-r1-show-aaa-sessions.png
-│   └── 23-debug-aaa-radius-activo.png
-├── configs/
-│   ├── R1.cfg
-│   ├── SW1.cfg
-│   └── SW2.cfg
-└── docs/
-    └── Documentacion Tecnica Profesional.pdf
-```
-
----
-
-## Topología y direccionamiento
-
-La topología se diseñó con un router central R1, dos switches, un cliente Kali Linux y un Windows Server 2025. R1 funciona como punto de enrutamiento entre la red del cliente y la red del servidor.
-
-Del lado izquierdo se encuentra Kali Linux, que se utiliza para probar el acceso web, RemoteApp y SSH hacia el router. Del lado derecho se encuentra el Windows Server, donde se configuraron IIS, RDS, RD Web Access, RD Web Client HTML5, RD Gateway, Active Directory, DNS y NPS/RADIUS.
-
-![Topología del laboratorio](images/01-topologia.png)
-
-| Dispositivo | Interfaz | Dirección IP | Descripción |
+| Device | Interface | IP address | Description |
 |---|---|---:|---|
-| R1 | Gi0/0 | `10.8.45.1/25` | Red cliente hacia SW1/Kali |
-| R1 | Gi0/1 | `10.8.45.129/25` | Red servidor hacia SW2/Windows |
-| SW1 | VLAN 20 | `10.8.45.2/25` | Administración de SW1 |
-| SW2 | VLAN 10 | `10.8.45.131/25` | Administración de SW2 |
-| Kali Linux | eth0 | `10.8.45.10/25` | Cliente de pruebas |
-| Windows Server | Ethernet0 2 | `10.8.45.130/25` | IIS, RDS, RD Gateway y NPS |
+| R1 | Gi0/0 | `10.8.45.1/25` | Client network to SW1/Kali |
+| R1 | Gi0/1 | `10.8.45.129/25` | Server network to SW2/Windows |
+| SW1 | VLAN 20 | `10.8.45.2/25` | SW1 administration |
+| SW2 | VLAN 10 | `10.8.45.131/25` | SW2 administration |
+| Kali Linux | eth0 | `10.8.45.10/25` | Test client |
+| Windows Server | Ethernet0 2 | `10.8.45.130/25` | IIS, RDS, RD Gateway, and NPS |
 
-La red `10.8.45.0/25` corresponde al segmento del cliente Kali. La red `10.8.45.128/25` corresponde al segmento del Windows Server. R1 permite la comunicación entre ambos segmentos y también actúa como cliente RADIUS frente al servidor NPS.
+The network `10.8.45.0/25` corresponds to the Kali client segment. The network `10.8.45.128/25` corresponds to the Windows Server segment. R1 allows communication between both segments and also acts as a RADIUS client in front of the NPS server.
 
----
+## Configured services
 
-## Servicios configurados
-
-En Windows Server 2025 se configuraron los siguientes servicios:
+The following services were configured in Windows Server 2025:
 
 - Active Directory Domain Services.
 - DNS.
-- IIS con página personalizada.
+- IIS with a custom page.
 - Remote Desktop Services.
 - RemoteApp.
-- RD Web Access clásico.
+- Classic RD Web Access.
 - RD Web Client HTML5.
 - RD Gateway.
-- NPS como servidor RADIUS.
+- NPS as RADIUS server.
 
-En el router R1 se configuró:
+On router R1 the following was configured:
 
-- Usuario local de respaldo.
-- SSH para administración remota.
+- Backup local user.
+- SSH for remote administration.
 - AAA.
-- Autenticación por RADIUS.
-- Autorización por RADIUS.
-- Accounting hacia RADIUS.
-- Verificación con `show aaa servers`.
-- Verificación con `show aaa sessions`.
-- Debug de AAA y RADIUS.
+- Authentication via RADIUS.
+- Authorization via RADIUS.
+- Accounting to RADIUS.
+- Verification with `show aaa servers`.
+- Verification with `show aaa sessions`.
+- Debugging of AAA and RADIUS.
 
----
+## IIS and custom page
 
-## IIS y página personalizada
+IIS functions as the lab's web server. The custom page identifies the network security environment and contains links to the published RDP services.
 
-IIS funciona como servidor web del laboratorio. La página personalizada identifica la práctica de Seguridad de Redes y contiene accesos hacia los servicios RDP publicados.
+![Custom IIS Page](images/02-iis-pagina-personalizada.png)
 
-![Página personalizada de IIS](images/02-iis-pagina-personalizada.png)
+The page shows lab information and links to RemoteApp and RD Web Client HTML5 access.
 
-En esta evidencia se observa que la página web personalizada responde correctamente desde el cliente. La página muestra información del laboratorio y enlaces hacia los accesos de RemoteApp y RD Web Client HTML5.
-
-La página IIS se encuentra publicada en:
+The IIS page is published at:
 
 ```text
 http://10.8.45.130/
 ```
 
----
+## Classic RD Web Access
 
-## RD Web Access clásico
+Classic RD Web Access is the traditional portal for Remote Desktop Services. From this portal, the user logs in and views the resources published in the RemoteApps collection.
 
-RD Web Access clásico es el portal tradicional de Remote Desktop Services. Desde este portal el usuario inicia sesión y visualiza los recursos publicados en la colección de RemoteApps.
+![Login to Classic RD Web Access](images/03-rdweb-access-login.png)
 
-![Inicio de sesión en RD Web Access clásico](images/03-rdweb-access-login.png)
+In this screenshot, login to the classic portal is shown using the user `LAB\admin15`. This user belongs to the lab domain and has permission to open the published resources.
 
-En esta captura se muestra el inicio de sesión al portal clásico usando el usuario `MICHAEL20250845\admin15`. Este usuario pertenece al dominio del laboratorio y tiene permiso para abrir los recursos publicados.
+![Published Resource in RD Web Access](images/04-rdweb-access-work-resources.png)
 
-![Recurso publicado en RD Web Access](images/04-rdweb-access-work-resources.png)
+Here, the resource **Laboratorio IIS RDS NPS AAA** is observed. The RemoteApp runs Microsoft Edge and opens the custom IIS page. The user sees only the application window.
 
-Aquí se observa el recurso **Laboratorio IIS RDS NPS AAA**. Este recurso no es un escritorio completo, sino una RemoteApp que ejecuta Microsoft Edge para abrir la página personalizada de IIS.
+## RemoteApp Test with xfreerdp3
 
----
+From Kali Linux, `xfreerdp3` was used to open the file `.rdp` generated from classic RD Web Access.
 
-## Prueba de RemoteApp con xfreerdp3
+![Execution of the RDP File with xfreerdp3](images/remoteapp-client.png)
 
-Desde Kali Linux se utilizó `xfreerdp3` para abrir el archivo `.rdp` generado desde RD Web Access clásico.
-
-![Ejecución del archivo RDP con xfreerdp3](images/05-xfreerdp3-comando-rdp.png)
-
-Comando usado:
+Tap the screenshot to enlarge the original line. This example uses several lines for a narrow screen. The backslash continues the command in Bash.
 
 ```bash
-xfreerdp3 cpub-LabIIS-LabRemoteApps-CmsRdsh.rdp /u:admin15 /p:'Lab20250845*' /d:MICHAEL20250845 /cert:ignore /size:1366x768 /log-level:ERROR
+xfreerdp3 \
+  cpub-LabIIS-LabRemoteApps-CmsRdsh.rdp \
+  /u:admin15 /d:LAB \
+  /size:1366x768 \
+  /log-level:ERROR
 ```
 
-Este comando abre el recurso publicado desde Kali. Se especifica el usuario `admin15`, el dominio `MICHAEL20250845` y se ignora la validación del certificado con `/cert:ignore` para evitar errores de confianza dentro del entorno de laboratorio.
+I opened the published resource from Kali with the lab administrator account. The historical screenshot shows a certificate exception. The example above omits the exception and the password. Verify the server certificate before connecting and replace the sample domain `LAB` with your own.
 
-![Inicio de sesión RDP](images/06-rdp-sesion-iniciando.png)
+![RDP Login](images/06-rdp-sesion-iniciando.png)
 
-Esta imagen muestra la sesión remota iniciándose. El cliente RDP autentica al usuario contra el entorno de Windows Server y carga la RemoteApp publicada.
+This image shows the remote session starting. The RDP client authenticates the user against the Windows Server environment and loads the published RemoteApp.
 
-![Página IIS abierta desde RemoteApp](images/07-remoteapp-iis-desde-rdp.png)
+![Open IIS Page from RemoteApp](images/07-remoteapp-iis-desde-rdp.png)
 
-Después de autenticarse, la RemoteApp abre Microsoft Edge y carga la página de IIS del laboratorio. Esto confirma que la página personalizada fue publicada correctamente mediante RemoteApp.
-
----
+After authenticating, the RemoteApp opens Microsoft Edge and loads the IIS page of the lab. This confirms that the custom page was published correctly via RemoteApp.
 
 ## RD Web Client HTML5
 
-RD Web Client HTML5 es el cliente moderno de Remote Desktop Services. Permite abrir los recursos publicados directamente desde el navegador, sin depender de descargar manualmente un archivo `.rdp`.
+RD Web Client HTML5 is the modern client for Remote Desktop Services. It allows opening published resources directly from the browser, without relying on manually downloading a file `.rdp`.
 
-![Inicio de sesión en RD Web Client HTML5](images/08-rdwebclient-html5-login.png)
+![Login to RD Web Client HTML5](images/08-rdwebclient-html5-login.png)
 
-La captura muestra el inicio de sesión en el cliente HTML5 usando el mismo dominio y usuario del laboratorio.
+The screenshot shows logging in to the HTML5 client using the same domain and user from the lab.
 
-![Recurso publicado en RD Web Client HTML5](images/09-rdwebclient-html5-work-resources.png)
+![Published Resource in RD Web Client HTML5](images/09-rdwebclient-html5-work-resources.png)
 
-Aquí se observa el recurso disponible dentro del Web Client HTML5. Esto confirma que el feed de RemoteApps se entrega correctamente al usuario autenticado.
+Here you can see the available resource within the Web Client HTML5. This confirms that the RemoteApp feed is delivered correctly to the authenticated user.
 
-![RemoteApp abierta desde Web Client HTML5](images/10-rdwebclient-html5-recurso-abierto.png)
+![RemoteApp Opened from Web Client HTML5](images/10-rdwebclient-html5-recurso-abierto.png)
 
-Al abrir el recurso desde el Web Client, el navegador remoto carga directamente la página de IIS. Esta prueba valida el funcionamiento de RD Web Client HTML5, RD Gateway y la RemoteApp publicada.
+When opening the resource from the Web Client, the remote browser loads the IIS page directly. This test validates the functionality of RD Web Client HTML5, RD Gateway, and the published RemoteApp.
 
----
+## NPS/RADIUS on Windows Server
 
-## NPS/RADIUS en Windows Server
+NPS functions as the lab's RADIUS server. Its role is to receive authentication requests sent by router R1, validate users against Active Directory, and return a privilege level based on the corresponding policy.
 
-NPS funciona como el servidor RADIUS del laboratorio. Su función es recibir solicitudes de autenticación enviadas por el router R1, validar los usuarios contra Active Directory y devolver una autorización de privilegio según la política correspondiente.
-
-El flujo real de autenticación es el siguiente:
+The actual authentication flow is as follows:
 
 ```text
 Kali Linux 10.8.45.10
@@ -273,85 +139,81 @@ R1 10.8.45.1
 Windows Server NPS 10.8.45.130
 ```
 
-Kali no se autentica directamente contra NPS. Kali se conecta por SSH al router R1. Luego R1 consulta al servidor NPS usando RADIUS para validar el usuario y recibir el nivel de privilegio.
+Kali does not authenticate directly against NPS. Kali connects via SSH to router R1. Then R1 queries the NPS server using RADIUS to validate the user and receive the privilege level.
 
-![Cliente RADIUS R1 en NPS](images/11-nps-radius-clients.png)
+![RADIUS Client R1 in NPS](images/11-nps-radius-clients.png)
 
-En esta evidencia se observa el cliente RADIUS **R1**, configurado con la IP `10.8.45.129`. Esta IP corresponde a la interfaz de R1 del lado del Windows Server. Es importante porque NPS identifica al router por esa dirección cuando recibe las solicitudes RADIUS.
+The RADIUS client **R1** uses the address `10.8.45.129`. This IP corresponds to the R1 interface on the Windows Server side. It is important because NPS identifies the router by this address when receiving RADIUS requests.
 
-Datos principales del cliente RADIUS:
+Main details of the RADIUS client:
 
 ```text
-Nombre: R1
-Dirección IP: 10.8.45.129
+Name: R1
+IP address: 10.8.45.129
 Vendor: Cisco
-Shared secret: Radius20250845*
-Estado: Enabled
+Shared secret: <LAB_KEY>
+Status: Enabled
 ```
 
----
+## NPS Policies for Cisco Privilege
 
-## Políticas NPS para privilegio Cisco
+Two network policies were configured in NPS to separate the access levels to the router.
 
-En NPS se configuraron dos políticas de red para separar los niveles de acceso al router.
+![NPS network policies](images/12-nps-network-policies.png)
 
-![Políticas de red NPS](images/12-nps-network-policies.png)
+The policies **Cisco AAA Privilege 15** and **Cisco AAA Privilege 1** allow NPS to not only authenticate the user but also return the privilege level that R1 should assign.
 
-En esta evidencia se observan las políticas **Cisco AAA Privilege 15** y **Cisco AAA Privilege 1**. Estas políticas son las que permiten que NPS no solo autentique el usuario, sino que también devuelva el nivel de privilegio que R1 debe asignar.
+### Cisco AAA Privilege 15 policy
 
-### Política Cisco AAA Privilege 15
+![Cisco AAA Privilege 15 policy](images/13-nps-policy-privilege-15.png)
 
-![Política Cisco AAA Privilege 15](images/13-nps-policy-privilege-15.png)
-
-La política de privilegio 15 aplica al grupo:
+The privilege level 15 policy applies to the group:
 
 ```text
-MICHAEL20250845\RADIUS_PRIV15
+LAB\RADIUS_PRIV15
 ```
 
-El usuario asociado a este grupo es:
+The user associated with this group is:
 
 ```text
 admin15
 ```
 
-La política devuelve al router el atributo Cisco:
+The policy returns the Cisco attribute to the router:
 
 ```text
 Cisco-AV-Pair = shell:priv-lvl=15
 ```
 
-Esto significa que, cuando `admin15` se conecta por SSH, NPS valida sus credenciales y le indica al router que debe entrar con privilegio 15. En Cisco IOS, el privilegio 15 representa acceso administrativo completo.
+This means that, when `admin15` connects via SSH, NPS validates its credentials and tells the router to enter with privilege level 15. In Cisco IOS, privilege level 15 represents full administrative access.
 
-### Política Cisco AAA Privilege 1
+### Cisco AAA Privilege 1 policy
 
-![Política Cisco AAA Privilege 1](images/14-nps-policy-privilege-1.png)
+![Cisco AAA Privilege 1 policy](images/14-nps-policy-privilege-1.png)
 
-La política de privilegio 1 aplica al grupo:
+The privilege level 1 policy applies to the group:
 
 ```text
-MICHAEL20250845\RADIUS_PRIV1
+LAB\RADIUS_PRIV1
 ```
 
-El usuario asociado a este grupo es:
+The user associated with this group is:
 
 ```text
 operador1
 ```
 
-La política devuelve al router el atributo Cisco:
+The policy returns the Cisco attribute to the router:
 
 ```text
 Cisco-AV-Pair = shell:priv-lvl=1
 ```
 
-Esto significa que `operador1` puede autenticarse correctamente, pero entra con permisos básicos. Esta diferencia demuestra que RADIUS no solo permite o niega acceso, sino que también puede autorizar distintos niveles de privilegio.
+This means that `operador1` can authenticate correctly, but enters with basic permissions. This difference demonstrates that RADIUS does not only allow or deny access, but can also authorize different levels of privilege.
 
----
+## AAA/RADIUS on R1
 
-# AAA/RADIUS en R1
-
-AAA significa:
+AAA means:
 
 ```text
 Authentication
@@ -359,153 +221,135 @@ Authorization
 Accounting
 ```
 
-En este laboratorio:
+On R1
 
-- **Authentication** valida el usuario y la contraseña.
-- **Authorization** define qué nivel de privilegio tendrá el usuario después de autenticarse.
-- **Accounting** registra eventos de inicio y cierre de sesión en el servidor RADIUS.
+- **Authentication** validates the user and password.
+- **Authorization** defines what privilege level the user will have after authentication.
+- **Accounting** records login and logout events on the RADIUS server.
 
-La configuración relevante del router se encuentra en:
+The relevant router configuration is found in:
 
 ```text
 configs/R1.cfg
 ```
 
----
+## Main AAA configuration on R1
 
-## Configuración AAA principal en R1
-
-### Activación del modelo AAA
+### AAA model activation
 
 ```cisco
 aaa new-model
 ```
 
-Este comando habilita el modelo AAA en Cisco IOS. Sin `aaa new-model`, el router no usaría listas de autenticación, autorización ni accounting definidas para consultar un servidor externo como RADIUS.
+This command enables the AAA model in Cisco IOS. Without `aaa new-model`, the router would not use authentication, authorization, or accounting lists defined to query an external server like RADIUS.
 
----
-
-### Grupo de servidores RADIUS
+### RADIUS server group
 
 ```cisco
 aaa group server radius NPS-GROUP
  server name NPS-SERVER
 ```
 
-Este bloque crea el grupo `NPS-GROUP`, que representa al servidor RADIUS/NPS configurado en Windows Server. La idea es que las líneas de autenticación y autorización no apunten directamente a una IP, sino a un grupo de servidores RADIUS.
+This block creates the group `NPS-GROUP`, which represents the RADIUS/NPS server configured in Windows Server. The idea is that authentication and authorization lines do not point directly to an IP, but to a group of RADIUS servers.
 
-En este laboratorio el servidor real es:
+RADIUS server configured on R1
 
 ```text
 10.8.45.130
 ```
 
----
-
-### Servidor RADIUS
+### RADIUS server
 
 ```cisco
 radius server NPS-SERVER
  address ipv4 10.8.45.130 auth-port 1812 acct-port 1813
- key Radius20250845*
+ key <LAB_KEY>
 ```
 
-Este bloque define el servidor NPS como servidor RADIUS para R1.
+This block defines the NPS server as a RADIUS server for R1.
 
-- `10.8.45.130` es la IP del Windows Server.
-- `auth-port 1812` se usa para autenticación RADIUS.
-- `acct-port 1813` se usa para accounting RADIUS.
-- `key Radius20250845*` es el secreto compartido entre R1 y NPS.
+- `10.8.45.130` is the IP of the Windows Server.
+- `auth-port 1812` is used for RADIUS authentication.
+- `acct-port 1813` is used for RADIUS accounting.
+- `key <LAB_KEY>` is the shared secret between R1 and NPS.
 
-El secreto compartido debe coincidir en ambos lados. Si el secreto configurado en R1 no coincide con el de NPS, el servidor puede rechazar o ignorar las solicitudes del router.
+The shared secret must match on both sides. If the secret configured on R1 does not match the one on NPS, the server may reject or ignore the router's requests.
 
----
-
-### Interfaz origen para RADIUS
+### Source interface for RADIUS
 
 ```cisco
 ip radius source-interface GigabitEthernet0/1
 ```
 
-Este comando hace que R1 envíe las solicitudes RADIUS usando como origen la IP de `GigabitEthernet0/1`, que en este laboratorio es:
+This command makes R1 send RADIUS requests using `GigabitEthernet0/1` as the source IP, which in this lab is:
 
 ```text
 10.8.45.129
 ```
 
-Esto es importante porque en NPS el cliente RADIUS R1 fue registrado con la IP `10.8.45.129`. Si el router enviara las solicitudes desde otra IP, NPS podría no reconocerlo como cliente autorizado.
+This is important because in NPS the client RADIUS R1 was registered with the IP `10.8.45.129`. If the router sent requests from another IP, NPS might not recognize it as an authorized client.
 
----
-
-### Autenticación de login
+### Login authentication
 
 ```cisco
 aaa authentication login default group NPS-GROUP local
 ```
 
-Esta línea define cómo se autentican los usuarios cuando intentan entrar al router.
+This line defines how users are authenticated when they attempt to log in to the router.
 
-El orden es:
+The order is:
 
 ```text
-1. Primero consultar RADIUS mediante NPS-GROUP.
-2. Si RADIUS no responde, usar la base local del router.
+1. Query RADIUS through NPS-GROUP first.
+2. If RADIUS does not respond, use the local account database.
 ```
 
-Por eso existe el usuario local `localadmin`. Ese usuario funciona como respaldo administrativo si el servidor RADIUS no está disponible.
+That is why there is a local user `localadmin`. This user functions as an administrative backup if the RADIUS server is not available.
 
----
-
-### Autorización EXEC
+### EXEC authorization
 
 ```cisco
 aaa authorization exec default group NPS-GROUP local if-authenticated
 ```
 
-Esta línea es una de las más importantes del laboratorio. La autenticación solo valida si el usuario y la contraseña son correctos. La autorización EXEC define qué permisos recibirá el usuario al entrar.
+Authentication only validates if the user and password are correct. The EXEC authorization defines what permissions the user will receive upon login.
 
-En este caso, R1 consulta a NPS y espera recibir un atributo Cisco como:
+In this case, R1 queries NPS and waits to receive a Cisco attribute such as:
 
 ```text
 shell:priv-lvl=15
 ```
 
-o
+or
 
 ```text
 shell:priv-lvl=1
 ```
 
-Gracias a esta parte, `admin15` entra con privilegio 15 y `operador1` entra con privilegio 1. Sin esta configuración, el router podría autenticar el usuario, pero no aplicar correctamente el nivel de privilegio enviado por NPS.
+Thanks to this part, `admin15` logs in with privilege 15 and `operador1` logs in with privilege 1. Without this configuration, the router could authenticate the user, but not apply the privilege level sent by NPS correctly.
 
----
-
-### Accounting de sesiones
+### Accounting of sessions
 
 ```cisco
 aaa accounting exec default start-stop group NPS-GROUP
 aaa accounting system default start-stop group NPS-GROUP
 ```
 
-El accounting registra eventos relacionados con las sesiones. Con `start-stop`, el router envía información cuando una sesión inicia y cuando termina.
+The accounting records events related to sessions. With `start-stop`, the router sends information when a session starts and when it ends.
 
-Esto permite que el servidor RADIUS tenga evidencia de los accesos realizados. En la práctica, esta parte se valida con los contadores que aparecen en `show aaa servers`.
+RADIUS records access events. To confirm that the router sent them, check the counters in `show aaa servers`.
 
----
-
-### Identificador común de sesión AAA
+### Common session identifier AAA
 
 ```cisco
 aaa session-id common
 ```
 
-Este comando permite que los registros AAA usen un identificador común de sesión. Ayuda a correlacionar eventos de autenticación, autorización y accounting dentro del router.
+This command allows AAA records to use a common session identifier. It helps correlate authentication, authorization, and accounting events within the router.
 
----
+## SSH configuration and VTY lines
 
-## Configuración SSH y líneas VTY
-
-Para que Kali pueda conectarse remotamente al router, R1 fue configurado para aceptar SSH en las líneas VTY.
+For Kali to connect remotely to the router, R1 was configured to accept SSH on the VTY lines.
 
 ```cisco
 ip ssh version 2
@@ -517,68 +361,60 @@ line vty 0 4
  accounting exec default
 ```
 
-Esta configuración hace lo siguiente:
+This configuration does the following:
 
-- `ip ssh version 2` habilita SSH versión 2.
-- `transport input ssh` permite únicamente SSH en las líneas VTY.
-- `login authentication default` aplica la lista AAA de autenticación.
-- `authorization exec default` aplica la autorización AAA para asignar privilegios.
-- `accounting exec default` registra la sesión mediante accounting.
+- `ip ssh version 2` enables SSH version 2.
+- `transport input ssh` allows only SSH on the VTY lines.
+- `login authentication default` applies the AAA authentication list.
+- `authorization exec default` applies the AAA authorization to assign privileges.
+- `accounting exec default` logs the session via accounting.
 
-En otras palabras, cuando Kali se conecta por SSH a R1, la línea VTY usa AAA. R1 recibe el intento de acceso, consulta a NPS por RADIUS y luego asigna el nivel de privilegio correspondiente.
+In other words, when Kali connects to R1 via SSH, the VTY line uses AAA. R1 receives the access attempt, queries NPS for RADIUS, and then assigns the corresponding privilege level.
 
----
-
-## Usuario local de respaldo
+## Local backup user
 
 ```cisco
-username localadmin privilege 15 secret Local20250845*
-enable secret Enable20250845*
+username localadmin privilege 15 secret <LAB_PASSWORD>
+enable secret <LAB_PASSWORD>
 ```
 
-El usuario `localadmin` se configuró como respaldo local. Esto es importante porque, si RADIUS falla o el Windows Server no responde, el router todavía puede ser administrado localmente.
+The user `localadmin` was configured as a local backup. This is important because, if RADIUS fails or the Windows Server does not respond, the router can still be managed locally.
 
-El `enable secret` protege el acceso al modo privilegiado del router.
+The `enable secret` protects access to the router's privileged mode.
 
----
+## Local user validation
 
-## Validación con usuario local
+![Local login on R1](images/15-r1-login-local.png)
 
-![Inicio de sesión local en R1](images/15-r1-login-local.png)
+The screen shows access to the router with the local user `localadmin`. This test validates that there is a backup account on R1 and that the device does not rely solely on the RADIUS server for administration.
 
-Esta evidencia muestra el acceso al router con el usuario local `localadmin`. Esta prueba valida que existe una cuenta de respaldo en R1 y que el equipo no depende únicamente del servidor RADIUS para administración.
-
-Esta parte se relaciona con la configuración:
+This section relates to the configuration:
 
 ```cisco
-username localadmin privilege 15 secret Local20250845*
+username localadmin privilege 15 secret <LAB_PASSWORD>
 aaa authentication login default group NPS-GROUP local
 ```
 
-El `local` al final de la línea AAA indica que la base local del router puede usarse como respaldo si RADIUS no responde.
+The `local` at the end of the AAA line indicates that the router's local database can be used as a backup if RADIUS does not respond.
 
----
+## SSH validation via RADIUS from Kali
 
-## Validación SSH por RADIUS desde Kali
+To connect from Kali, it was necessary to use legacy SSH options because Cisco IOSv uses old algorithms that modern OpenSSH blocks by default.
 
-Para conectarse desde Kali fue necesario usar opciones SSH heredadas porque Cisco IOSv utiliza algoritmos antiguos que OpenSSH moderno bloquea por defecto.
+### SSH test with admin15
 
-### Prueba SSH con admin15
+![SSH from Kali with admin15](images/16-kali-ssh-admin15.png)
 
-![SSH desde Kali con admin15](images/16-kali-ssh-admin15.png)
+Kali connects to R1 via SSH using the user `admin15`.
 
-En esta evidencia, Kali se conecta por SSH hacia R1 usando el usuario `admin15`.
-
-Comando usado:
+The lab session used legacy compatibility options for this IOS image. To repeat the check, use an up-to-date image and the default client algorithms.
 
 ```bash
-ssh -o KexAlgorithms=+diffie-hellman-group14-sha1 \
-    -o HostKeyAlgorithms=+ssh-rsa \
-    -o PubkeyAcceptedAlgorithms=+ssh-rsa \
-    admin15@10.8.45.1
+ssh admin15@10.8.45.1
+
 ```
 
-Esta prueba se relaciona directamente con estas configuraciones del router:
+This test is directly related to these router configurations:
 
 ```cisco
 line vty 0 4
@@ -588,124 +424,109 @@ line vty 0 4
  accounting exec default
 ```
 
-Cuando `admin15` intenta entrar, R1 recibe la conexión SSH y usa la lista AAA `default`. Luego consulta al servidor NPS mediante RADIUS. Como `admin15` pertenece al grupo `RADIUS_PRIV15`, NPS devuelve:
+When `admin15` attempts to log in, R1 receives the SSH connection and uses the AAA list `default`. It then queries the NPS server via RADIUS. Since `admin15` belongs to the group `RADIUS_PRIV15`, NPS returns:
 
 ```text
 shell:priv-lvl=15
 ```
 
-Por eso el usuario entra con permisos administrativos.
+That is why the user logs in with administrative permissions.
 
----
+### SSH test with operador1
 
-### Prueba SSH con operador1
+![SSH from Kali with operador1](images/17-kali-ssh-operador1.png)
 
-![SSH desde Kali con operador1](images/17-kali-ssh-operador1.png)
+Kali connects to R1 via SSH using the user `operador1`.
 
-En esta evidencia, Kali se conecta por SSH hacia R1 usando el usuario `operador1`.
-
-Comando usado:
+The lab session used legacy compatibility options for this IOS image. To repeat the check, use an up-to-date image and the default client algorithms.
 
 ```bash
-ssh -o KexAlgorithms=+diffie-hellman-group14-sha1 \
-    -o HostKeyAlgorithms=+ssh-rsa \
-    -o PubkeyAcceptedAlgorithms=+ssh-rsa \
-    operador1@10.8.45.1
+ssh operador1@10.8.45.1
 ```
 
-`operador1` también se autentica mediante RADIUS, pero pertenece al grupo `RADIUS_PRIV1`. Por eso NPS devuelve:
+`operador1` also authenticates via RADIUS, but belongs to the group `RADIUS_PRIV1`. That is why NPS returns:
 
 ```text
 shell:priv-lvl=1
 ```
 
-Esto permite que el usuario entre al router, pero con privilegios limitados. La prueba demuestra que el acceso no es igual para todos los usuarios y que la autorización se controla desde NPS.
+This allows the user to log in to the router, but with limited privileges. The test demonstrates that access is not the same for all users and that authorization is controlled from NPS.
 
----
+## Verification of assigned privileges
 
-## Verificación de privilegios asignados
-
-### Privilegio de operador1
+### operador1 privilege
 
 ![show privilege operador1](images/18-r1-show-privilege-operador1.png)
 
-Con `show privilege` se confirma que `operador1` quedó en nivel 1.
+With `show privilege`, it is confirmed that `operador1` is set to level 1.
 
-Esto valida que la política **Cisco AAA Privilege 1** funcionó correctamente y que R1 aplicó el atributo enviado por NPS:
+This validates that the policy **Cisco AAA Privilege 1** worked correctly and that R1 applied the attribute sent by NPS:
 
 ```text
 shell:priv-lvl=1
 ```
 
-El nivel 1 representa acceso básico. El usuario puede entrar al router, pero no tiene permisos administrativos completos.
+Level 1 represents basic access. The user can log in to the router, but does not have full administrative permissions.
 
----
-
-### Privilegio de admin15
+### Admin15 privilege
 
 ![show privilege admin15](images/19-r1-show-privilege-admin15.png)
 
-Con `show privilege` se confirma que `admin15` quedó en nivel 15.
+With `show privilege` it is confirmed that `admin15` is at level 15.
 
-Esto valida que la política **Cisco AAA Privilege 15** funcionó correctamente y que R1 aplicó el atributo enviado por NPS:
+This validates that the policy **Cisco AAA Privilege 15** worked correctly and that R1 applied the attribute sent by NPS:
 
 ```text
 shell:priv-lvl=15
 ```
 
-El nivel 15 representa acceso administrativo completo en Cisco IOS.
+Level 15 represents full administrative access in Cisco IOS.
 
----
+## Verification of RADIUS servers on R1
 
-## Verificación de servidores RADIUS en R1
+![show aaa servers part 1](images/20-r1-show-aaa-servers-1.png)
 
-![show aaa servers parte 1](images/20-r1-show-aaa-servers-1.png)
+The command `show aaa servers` confirms that R1 has communication with the RADIUS server `10.8.45.130`.
 
-El comando `show aaa servers` confirma que R1 tiene comunicación con el servidor RADIUS `10.8.45.130`.
-
-Esta evidencia valida la parte de configuración:
+The output confirms the configuration part:
 
 ```cisco
 radius server NPS-SERVER
  address ipv4 10.8.45.130 auth-port 1812 acct-port 1813
- key Radius20250845*
+ key <LAB_KEY>
 ```
 
-En la salida se observa que el servidor se encuentra en estado operativo y que se han procesado solicitudes de autenticación.
+In the output the server is in operational state and that authentication requests have been processed.
 
-![show aaa servers parte 2](images/21-r1-show-aaa-servers-2.png)
+![show aaa servers part 2](images/21-r1-show-aaa-servers-2.png)
 
-La continuación del comando muestra contadores relacionados con autenticación y accounting. Estos contadores demuestran que R1 no solo tiene configurado el servidor RADIUS, sino que realmente lo utilizó durante las pruebas.
+The continuation of the command shows counters related to authentication and accounting. These counters demonstrate that R1 not only has the RADIUS server configured, but that it actually used it during the tests.
 
-Los contadores más importantes son:
+The most important counters are:
 
-- Solicitudes de autenticación.
-- Respuestas aceptadas.
-- Respuestas rechazadas.
-- Transacciones exitosas.
-- Solicitudes de accounting.
-- Registros de inicio y cierre de sesión.
+- Authentication requests.
+- Accepted responses.
+- Rejected responses.
+- Successful transactions.
+- Accounting requests.
+- Login and logout records.
 
-Esto se relaciona con:
+This relates to:
 
 ```cisco
 aaa accounting exec default start-stop group NPS-GROUP
 aaa accounting system default start-stop group NPS-GROUP
 ```
 
----
-
-## Verificación de sesiones AAA
+## Verification of AAA sessions
 
 ![show aaa sessions](images/22-r1-show-aaa-sessions.png)
 
-El comando `show aaa sessions` muestra sesiones AAA activas o recientes dentro del router. En esta evidencia se observan usuarios como `localadmin`, `admin15` y `operador1`.
+The command `show aaa sessions` shows active or recent AAA sessions within the router. In this evidence users such as `localadmin`, `admin15` and `operador1` are observed.
 
-Esta prueba confirma que las sesiones de acceso fueron procesadas por el sistema AAA del router. También demuestra que las pruebas SSH desde Kali quedaron registradas dentro del estado AAA de R1.
+This test confirms that the access sessions were processed by the router's AAA system. It also demonstrates that the SSH tests from Kali were recorded within the AAA state of R1.
 
----
-
-## Debug AAA y RADIUS
+## Debug AAA and RADIUS
 
 ```cisco
 debug aaa authentication
@@ -714,67 +535,30 @@ debug aaa accounting
 debug radius
 ```
 
-Estos comandos permiten observar en tiempo real el proceso AAA y la comunicación RADIUS del router.
+These commands allow observing in real time the AAA process and the RADIUS communication of the router.
 
-![Activación de debug AAA y RADIUS en R1](images/23-debug-aaa-radius-activo.png)
+![Enabling debug AAA and RADIUS on R1](images/23-debug-aaa-radius-activo.png)
 
-En esta evidencia se muestra la activación de los comandos de depuración solicitados para el proceso AAA y RADIUS en R1. Se ejecutan `debug aaa authentication`, `debug aaa authorization` y `debug radius`.
+The screen shows the activation of the debug commands for the AAA and RADIUS process on R1. The commands `debug aaa authentication`, `debug aaa authorization` and `debug radius` are executed.
 
-Esta captura se incluye como evidencia complementaria de los mecanismos de depuración usados durante la práctica. Aunque algunos subtipos internos de RADIUS aparecen como `off`, el debug principal del protocolo RADIUS queda activo, junto con la depuración de autenticación y autorización AAA.
+These debugs allow validation that R1 was prepared to show events related to:
 
-Estos debug permiten validar que R1 estaba preparado para mostrar eventos relacionados con:
+- Authentication attempts.
+- Responses from the NPS server.
+- Authorization assignment.
+- RADIUS communication.
+- AAA processing on the router.
 
-- Intentos de autenticación.
-- Respuestas del servidor NPS.
-- Asignación de autorización.
-- Comunicación RADIUS.
-- Procesamiento AAA del router.
-
-Para apagar los debug:
+To disable the debugs:
 
 ```cisco
 undebug all
 show debugging
 ```
 
----
+## Useful Commands
 
-## Credenciales de laboratorio
-
-> Estas credenciales son exclusivamente para el entorno controlado del laboratorio.
-
-| Uso | Usuario | Contraseña |
-|---|---|---|
-| Kali Linux | `kali` | `kali` |
-| RD Web / RADIUS privilegio 15 | `MICHAEL20250845\admin15` | `Lab20250845*` |
-| RD Web / RADIUS privilegio 1 | `MICHAEL20250845\operador1` | `Lab20250845*` |
-| Router usuario local | `localadmin` | `Local20250845*` |
-| Router enable secret | `enable` | `Enable20250845*` |
-| RADIUS shared secret | R1/NPS | `Radius20250845*` |
-
----
-
-## Comandos útiles
-
-### Prueba SSH con admin15
-
-```bash
-ssh -o KexAlgorithms=+diffie-hellman-group14-sha1 \
-    -o HostKeyAlgorithms=+ssh-rsa \
-    -o PubkeyAcceptedAlgorithms=+ssh-rsa \
-    admin15@10.8.45.1
-```
-
-### Prueba SSH con operador1
-
-```bash
-ssh -o KexAlgorithms=+diffie-hellman-group14-sha1 \
-    -o HostKeyAlgorithms=+ssh-rsa \
-    -o PubkeyAcceptedAlgorithms=+ssh-rsa \
-    operador1@10.8.45.1
-```
-
-### Verificación en R1
+### Verification on R1
 
 ```cisco
 show ip interface brief
@@ -787,7 +571,7 @@ show users
 show privilege
 ```
 
-### Debugs solicitados
+### Debug events
 
 ```cisco
 terminal monitor
@@ -797,44 +581,21 @@ debug aaa accounting
 debug radius
 ```
 
-### Apagar debug
+### Disable debug
 
 ```cisco
 undebug all
 show debugging
 ```
 
----
+## Result
 
-## Resumen de validación
+The published application opened the IIS page. From Kali, `show privilege` returned `15` for `admin15` and `1` for `operador1`. The router recorded both sessions and exchanged RADIUS messages with NPS.
 
-| Requisito | Estado |
-|---|---|
-| Página IIS personalizada | Completado |
-| Publicación de IIS mediante RemoteApp | Completado |
-| Acceso por RD Web Access clásico | Completado |
-| Acceso por RD Web Client HTML5 | Completado |
-| RD Gateway funcional | Completado |
-| NPS como servidor RADIUS | Completado |
-| Cliente RADIUS R1 registrado en NPS | Completado |
-| Grupo de privilegio 15 | Completado |
-| Grupo de privilegio 1 | Completado |
-| Usuario `admin15` con privilegio 15 | Completado |
-| Usuario `operador1` con privilegio 1 | Completado |
-| SSH desde Kali hacia R1 usando RADIUS | Completado |
-| `show aaa servers` verificado | Completado |
-| `show aaa sessions` verificado | Completado |
-| Debug AAA/RADIUS activado | Completado |
+### Separate publishing from authorization
+
+If a resource is listed but its window never opens, check the collection assignment and the host session. To verify IOS privileges, start a new session with each lab account and record the two `show privilege` results separately. Match each session to its NPS policy. Seeing the IIS page verifies only the RemoteApp path.
 
 ---
 
-## Conclusión
-
-El laboratorio cumple con los requerimientos principales de la práctica. Se configuró una página personalizada de IIS y se publicó mediante RemoteApp, RD Web Access clásico y RD Web Client HTML5.
-
-También se implementó NPS como servidor RADIUS para centralizar la autenticación del router Cisco IOSv. R1 fue configurado con AAA para autenticar usuarios por RADIUS, autorizar niveles de privilegio mediante `Cisco-AV-Pair` y registrar sesiones mediante accounting.
-
-Las pruebas desde Kali confirmaron que `admin15` entra con privilegio 15 y `operador1` entra con privilegio 1. Además, los comandos `show aaa servers`, `show aaa sessions` y los debug de AAA/RADIUS validan que el router procesó correctamente la autenticación, autorización y comunicación con el servidor NPS.
-
-
-</details>
+Michael Robles · [MIT License](LICENSE)
