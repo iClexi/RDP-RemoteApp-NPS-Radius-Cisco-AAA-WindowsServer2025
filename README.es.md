@@ -1,12 +1,50 @@
 <p align="right"><a href="README.md">English</a></p>
 
-<h1 align="center">RemoteApp, NPS y AAA de Cisco</h1>
+<h1 align="center">RemoteApp, IIS, NPS/RADIUS y AAA de Cisco con Windows Server 2025</h1>
 
 [Video](https://youtu.be/Ss2mVlgVoF8) · [Informe técnico (PDF)](docs/Documentacion%20Tecnica%20Profesional.pdf) · [Configuraciones](configs/)
 
 > Las capturas corresponden a la prueba original. En esta edición se han ocultado los datos de identificación. Los archivos de configuración contienen marcadores en los campos privados. Úsalos como referencia.
 
 Windows Server 2025 publica un sitio de IIS a través de RemoteApp. En el mismo entorno, NPS actúa como servidor RADIUS de R1. Las dos sesiones SSH muestran cómo el grupo de Active Directory determina el nivel de privilegio en Cisco.
+
+## Índice
+
+1. [Objetivo](#objetivo)
+2. [Topología y direccionamiento](#topología-y-direccionamiento)
+3. [Estructura del repositorio](#estructura-del-repositorio)
+4. [Servicios configurados](#servicios-configurados)
+5. [IIS y página personalizada](#iis-y-página-personalizada)
+6. [RD Web Access clásico](#rd-web-access-clásico)
+7. [Prueba de RemoteApp con xfreerdp3](#prueba-de-remoteapp-con-xfreerdp3)
+8. [RD Web Client HTML5](#rd-web-client-html5)
+9. [NPS/RADIUS en Windows Server](#npsradius-en-windows-server)
+10. [Políticas NPS para privilegio Cisco](#políticas-nps-para-privilegio-cisco)
+11. [AAA/RADIUS en R1](#aaaradius-en-r1)
+12. [Configuración AAA principal en R1](#configuración-aaa-principal-en-r1)
+13. [Configuración SSH y líneas VTY](#configuración-ssh-y-líneas-vty)
+14. [Usuario local de respaldo](#usuario-local-de-respaldo)
+15. [Validación con usuario local](#validación-con-usuario-local)
+16. [Validación SSH por RADIUS desde Kali](#validación-ssh-por-radius-desde-kali)
+17. [Verificación de privilegios asignados](#verificación-de-privilegios-asignados)
+18. [Verificación de servidores RADIUS en R1](#verificación-de-servidores-radius-en-r1)
+19. [Verificación de sesiones AAA](#verificación-de-sesiones-aaa)
+20. [Debug AAA y RADIUS](#debug-aaa-y-radius)
+21. [Comandos útiles](#comandos-útiles)
+22. [Resumen de validación](#resumen-de-validación)
+23. [Resultado](#resultado)
+24. [Conclusión](#conclusión)
+
+## Objetivo
+
+El objetivo de este laboratorio es implementar una infraestructura de acceso remoto usando Windows Server 2025, Remote Desktop Services, RemoteApp, IIS, RD Web Access clásico, RD Web Client HTML5 y RD Gateway.
+
+También configuré NPS como servidor RADIUS de un router Cisco IOSv. Al abrir una sesión SSH, R1 consulta al servidor NPS. La directiva que coincide con el grupo de Active Directory determina el privilegio de la sesión.
+
+La práctica consta de dos pruebas.
+
+1. La publicación de una página IIS personalizada mediante RemoteApp.
+2. La autenticación SSH del router R1 usando RADIUS/NPS con privilegio 15 y privilegio 1.
 
 ## Topología y direccionamiento
 
@@ -26,6 +64,20 @@ Del lado izquierdo se encuentra Kali Linux, que se utiliza para probar el acceso
 | Windows Server | Ethernet0 2 | `10.8.45.130/25` | IIS, RDS, RD Gateway y NPS |
 
 La red `10.8.45.0/25` corresponde al segmento del cliente Kali. La red `10.8.45.128/25` corresponde al segmento del Windows Server. R1 permite la comunicación entre ambos segmentos y también actúa como cliente RADIUS frente al servidor NPS.
+
+## Estructura del repositorio
+
+| Carpeta | Contenido de la práctica |
+| --- | --- |
+| [`configs/`](configs/) | Configuración de AAA y RADIUS en R1 y archivos de los dos switches. |
+| [`images/`](images/) | Topología y evidencias de la práctica. La guía enlaza 23 imágenes junto a los pasos que ilustran. |
+| `docs/` | Informe técnico enlazado en la cabecera y traducción de la licencia. |
+
+### Archivos por equipo
+
+- **R1** · [`R1.cfg`](configs/R1.cfg)
+- **SW1** · [`SW1.cfg`](configs/SW1.cfg)
+- **SW2** · [`SW2.cfg`](configs/SW2.cfg)
 
 ## Servicios configurados
 
@@ -587,6 +639,23 @@ undebug all
 show debugging
 ```
 
+## Resumen de validación
+
+| Requisito | Comprobación de la sesión original |
+| --- | --- |
+| Página IIS personalizada | La página está disponible en el servidor web. |
+| Publicación mediante RemoteApp | Al abrir la aplicación publicada se muestra el sitio de IIS. |
+| RD Web Access clásico | El portal muestra el recurso asignado. |
+| Cliente RDP | La sesión de `xfreerdp3` abre la aplicación. |
+| RD Web Client HTML5 y RD Gateway | El cliente web abre la página a través de la sesión remota. |
+| Servidor NPS | R1 figura como cliente RADIUS. |
+| Directiva de administración | La sesión de SSH devuelve el nivel `15` con `show privilege`. |
+| Directiva de operación | La segunda sesión devuelve el nivel `1`. |
+| Respaldo local | La sección de validación local recoge la prueba de acceso de respaldo. |
+| Servidor RADIUS en R1 | `show aaa servers` recoge el estado y los intercambios. |
+| Sesiones | `show aaa sessions` permite identificar las sesiones registradas. |
+| Diagnóstico | Los eventos de AAA y RADIUS permiten relacionar las solicitudes con el resultado de autorización. |
+
 ## Resultado
 
 La aplicación publicada abrió la página de IIS. Desde Kali, `show privilege` devolvió `15` para `admin15` y `1` para `operador1`. El router registró las sesiones e intercambió mensajes RADIUS con NPS.
@@ -595,6 +664,10 @@ La aplicación publicada abrió la página de IIS. Desde Kali, `show privilege` 
 
 Si el recurso aparece en el portal pero la ventana no abre, verifica la asignación de la colección y la sesión del host. Para comprobar los privilegios en IOS, inicia una sesión nueva con cada cuenta del laboratorio y guarda por separado su resultado de `show privilege`. Relaciona cada sesión con la directiva de NPS que coincidió. Ver la página de IIS solo comprueba el recorrido de RemoteApp.
 
+## Conclusión
+
+También se implementó NPS como servidor RADIUS para centralizar la autenticación del router Cisco IOSv. R1 fue configurado con AAA para autenticar usuarios por RADIUS, autorizar niveles de privilegio mediante `Cisco-AV-Pair` y registrar sesiones mediante accounting.
+
 ---
 
-Michael Robles · [Licencia MIT](docs/LICENSE.es.md)
+iClexi · [Licencia MIT](docs/LICENSE.es.md)

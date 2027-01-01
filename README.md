@@ -1,12 +1,50 @@
 <p align="right"><a href="README.es.md">Español</a></p>
 
-<h1 align="center">RemoteApp, NPS and Cisco AAA</h1>
+<h1 align="center">RemoteApp, IIS, NPS/RADIUS and Cisco AAA with Windows Server 2025</h1>
 
 [Video](https://youtu.be/Ss2mVlgVoF8) · [Technical report (PDF)](docs/technical-report.en.pdf) · [Device configurations](configs/)
 
 > The screenshots come from the original lab. Identifying details have been masked in this edition. The configuration files use placeholders for private fields. Use them as references.
 
 Windows Server 2025 publishes an IIS site through RemoteApp. The same environment uses NPS as a RADIUS server for R1. The two SSH sessions show how Active Directory group membership determines the Cisco privilege level.
+
+## Contents
+
+1. [Objective](#objective)
+2. [Topology and Addressing](#topology-and-addressing)
+3. [Repository structure](#repository-structure)
+4. [Configured services](#configured-services)
+5. [IIS and custom page](#iis-and-custom-page)
+6. [Classic RD Web Access](#classic-rd-web-access)
+7. [RemoteApp Test with xfreerdp3](#remoteapp-test-with-xfreerdp3)
+8. [RD Web Client HTML5](#rd-web-client-html5)
+9. [NPS/RADIUS on Windows Server](#npsradius-on-windows-server)
+10. [NPS Policies for Cisco Privilege](#nps-policies-for-cisco-privilege)
+11. [AAA/RADIUS on R1](#aaaradius-on-r1)
+12. [Main AAA configuration on R1](#main-aaa-configuration-on-r1)
+13. [SSH configuration and VTY lines](#ssh-configuration-and-vty-lines)
+14. [Local backup user](#local-backup-user)
+15. [Local user validation](#local-user-validation)
+16. [SSH validation via RADIUS from Kali](#ssh-validation-via-radius-from-kali)
+17. [Verification of assigned privileges](#verification-of-assigned-privileges)
+18. [Verification of RADIUS servers on R1](#verification-of-radius-servers-on-r1)
+19. [Verification of AAA sessions](#verification-of-aaa-sessions)
+20. [Debug AAA and RADIUS](#debug-aaa-and-radius)
+21. [Useful Commands](#useful-commands)
+22. [Validation summary](#validation-summary)
+23. [Result](#result)
+24. [Conclusion](#conclusion)
+
+## Objective
+
+This lab implements remote access with Windows Server 2025, Remote Desktop Services, RemoteApp, IIS, classic RD Web Access, RD Web Client HTML5 and RD Gateway.
+
+I also configured NPS as the RADIUS server for a Cisco IOSv router. When an SSH session starts, R1 queries NPS. The policy that matches the Active Directory group determines the session privilege.
+
+The lab has two main tests.
+
+1. Publish a custom IIS page through RemoteApp.
+2. Authenticate SSH sessions on router R1 using RADIUS/NPS at privilege levels 15 and 1.
 
 ## Topology and Addressing
 
@@ -26,6 +64,20 @@ On the left side is Kali Linux, which is used to test web access, RemoteApp, and
 | Windows Server | Ethernet0 2 | `10.8.45.130/25` | IIS, RDS, RD Gateway, and NPS |
 
 The network `10.8.45.0/25` corresponds to the Kali client segment. The network `10.8.45.128/25` corresponds to the Windows Server segment. R1 allows communication between both segments and also acts as a RADIUS client in front of the NPS server.
+
+## Repository structure
+
+| Folder | Lab material |
+| --- | --- |
+| [`configs/`](configs/) | AAA and RADIUS settings on R1 and configuration files for both switches. |
+| [`images/`](images/) | Topology and lab evidence. The guide includes 23 images alongside the steps they illustrate. |
+| `docs/` | Technical report linked at the top of the guide and a Spanish translation of the license. |
+
+### Files by device
+
+- **R1** · [`R1.cfg`](configs/R1.cfg)
+- **SW1** · [`SW1.cfg`](configs/SW1.cfg)
+- **SW2** · [`SW2.cfg`](configs/SW2.cfg)
 
 ## Configured services
 
@@ -588,6 +640,23 @@ undebug all
 show debugging
 ```
 
+## Validation summary
+
+| Requirement | Check from the original session |
+| --- | --- |
+| Custom IIS page | The page is available on the web server. |
+| RemoteApp publication | Opening the published application displays the IIS site. |
+| Classic RD Web Access | The portal lists the assigned resource. |
+| RDP client | The `xfreerdp3` session opens the application. |
+| RD Web Client HTML5 and RD Gateway | The web client opens the page through the remote session. |
+| NPS server | R1 is listed as a RADIUS client. |
+| Administrative policy | The SSH session returns level `15` with `show privilege`. |
+| Operator policy | The second session returns level `1`. |
+| Local fallback | The local validation section records the fallback access test. |
+| RADIUS server on R1 | `show aaa servers` records server status and message exchanges. |
+| Sessions | `show aaa sessions` identifies the recorded sessions. |
+| Diagnostics | AAA and RADIUS events tie requests to the authorization result. |
+
 ## Result
 
 The published application opened the IIS page. From Kali, `show privilege` returned `15` for `admin15` and `1` for `operador1`. The router recorded both sessions and exchanged RADIUS messages with NPS.
@@ -596,6 +665,10 @@ The published application opened the IIS page. From Kali, `show privilege` retur
 
 If a resource is listed but its window never opens, check the collection assignment and the host session. To verify IOS privileges, start a new session with each lab account and record the two `show privilege` results separately. Match each session to its NPS policy. Seeing the IIS page verifies only the RemoteApp path.
 
+## Conclusion
+
+NPS centralizes authentication for the Cisco IOSv router. R1 uses AAA for RADIUS authentication, `Cisco-AV-Pair` for privilege authorization and accounting for session records.
+
 ---
 
-Michael Robles · [MIT License](LICENSE)
+iClexi · [MIT License](LICENSE)
